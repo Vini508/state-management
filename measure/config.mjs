@@ -1,5 +1,4 @@
 // Único lugar em que os parâmetros da medição são definidos.
-// A justificativa de cada valor está em Docs/plano-medicao.md, seção 1.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,8 +34,7 @@ export const IMPLEMENTATIONS = [
 export const SCENARIOS = ["simultaneous", "localized"];
 export const CORE_SENSOR_COUNT = 1000;
 // Extensão de escala (parte C): só no cenário localizado. O tamanho de 1.000
-// repete o do núcleo para que a curva inteira saia de uma mesma sessão
-// (decisão de 21/11/2026, Docs/plano-medicao.md, seção 1.1).
+// repete o do núcleo para que a curva inteira saia de uma mesma sessão.
 export const SCALE_SENSOR_COUNTS = [100, 1000, 10000];
 export const SCALE_SCENARIO = "localized";
 
@@ -56,8 +54,7 @@ export const PAUSE_BETWEEN_RUNS_MS = 2000;
 export const RUN_TIMEOUT_MS = 180_000;
 // Parte C: no ensaio, a Context API com 10.000 sensores chegou a 153,6 s. Com
 // 180 s, as execuções mais lentas tenderiam a ser invalidadas e a média desse
-// tamanho sairia artificialmente baixa. O limite só protege contra travamentos
-// (decisão de 22/11/2026, Docs/plano-medicao.md, seção 1.1).
+// tamanho sairia artificialmente baixa. O limite só protege contra travamentos.
 export const SCALE_RUN_TIMEOUT_MS = 600_000;
 export const BASE_PORT = 4173;
 

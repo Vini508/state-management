@@ -2,7 +2,7 @@
 
 Uso: npm run analyze   (ou: python medicoes/estatistica.py <pasta de resultados>)
 
-Procedimento, igual para toda medida (Docs/plano-medicao.md, seção 8):
+Procedimento, igual para toda medida:
   1. estatística descritiva das execuções válidas, sem o bloco de aquecimento;
   2. Shapiro-Wilk sobre os resíduos e Levene;
   3. ANOVA + Tukey HSD se as duas premissas passarem; senão Kruskal-Wallis +
@@ -312,7 +312,7 @@ def main():
     scale_lines = []
     if not descriptive_table.empty:
         # Só a parte C: a curva usa dados de uma mesma sessão, e o ponto de 1.000
-        # sensores da parte A fica de fora (decisão de 21/11/2026, plano, seção 1.1).
+        # sensores da parte A fica de fora.
         scale = descriptive_table[
             (descriptive_table["parte"] == "C")
             & (descriptive_table["medida"] == "tick_medio_ms")
@@ -337,7 +337,7 @@ def main():
 
     # --- Resumo por hipótese ---
     lines = ["# Números para a decisão das hipóteses", "",
-             "As regras estão em Docs/plano-medicao.md, seção 11. Os vereditos abaixo aplicam essas regras",
+             "As regras de decisão estão descritas no TCC. Os vereditos abaixo aplicam essas regras",
              "aos dados; confira-os antes de levar ao texto.", ""]
 
     # No ensaio e no teste rápido, esses dois arquivos ficam na pasta acima.
@@ -356,8 +356,8 @@ def main():
                 lines.append(f"| {IMPLEMENTATIONS[name][0]} | {row['linhas_de_codigo']} | {row['funcoes_da_biblioteca']} | "
                              f"{row['arquivos_de_estado']} | {row['componentes_acoplados']} |")
         if all(name in code.index for name in LIBRARIES):
-            # Decisão de 21/11/2026 (plano, seções 1.1 e 11): o custo do Redux só é maior que o
-            # de uma biblioteca quando ele a supera nas duas medidas; empate em qualquer uma não conta.
+            # O custo do Redux só é maior que o de uma biblioteca quando ele a supera
+            # nas duas medidas; empate em qualquer uma não conta.
             redux = code.loc["redux"]
             higher_cost = []
             lines.append("")
@@ -370,7 +370,7 @@ def main():
                              f"{'sim' if more_lines else 'não'}; mais itens da API, {'sim' if more_items else 'não'}; "
                              f"custo maior, {'sim' if more_lines and more_items else 'não'}.")
             lines += [f"- Redux tem custo maior que: {' e '.join(higher_cost) if higher_cost else 'nenhuma das duas'}.",
-                      "- Os três critérios de rastreabilidade são avaliados à mão (seção 11 do plano); "
+                      "- Os três critérios de rastreabilidade são avaliados à mão, como descreve o TCC; "
                       "o veredito combina esses critérios com a linha acima."]
     lines.append("")
 
@@ -394,8 +394,8 @@ def main():
             lines.append(f"- LCP, Zustand menos {other}: {fmt(pair['diferenca'])} ms, p ajustado {fmt(pair['p_ajustado'], 3)}, "
                          f"{'significativo' if pair['significativo'] else 'não significativo'}.")
         lower = all(pair["significativo"] and pair["diferenca"] < 0 for pair in lcp_pairs)
-        # Decisão de 21/11/2026 (plano, seções 1.1 e 11): um LCP significativamente
-        # maior que o de ao menos uma das duas contraria o carregamento e refuta a H2.
+        # Um LCP significativamente maior que o de ao menos uma das duas contraria
+        # o carregamento e refuta a H2.
         higher = any(pair["significativo"] and pair["diferenca"] > 0 for pair in lcp_pairs)
         if smallest is not None:
             if not smallest or higher:
@@ -411,7 +411,9 @@ def main():
     if tick_rows:
         lines += ["| Implementação | Média (ms) | Desvio-padrão (ms) | Mediana (ms) | n |", "|---|---|---|---|---|"]
         for row in tick_rows:
-            note = " (não comparável, ver plano 2.1)" if row["implementacao"] == "context" else ""
+            # No Context, o dispatch só agenda a mudança: o reducer e o aviso aos
+            # componentes ficam fora do tempo de tick() e entram na renderização.
+            note = " (não comparável)" if row["implementacao"] == "context" else ""
             lines.append(f"| {IMPLEMENTATIONS[row['implementacao']][0]}{note} | {fmt(row['media'])} | "
                          f"{fmt(row['desvio_padrao'])} | {fmt(row['mediana'])} | {row['n']} |")
         lines.append("")
