@@ -3,7 +3,6 @@ import path from "node:path";
 import zlib from "node:zlib";
 
 // Contagens sobre o código e o build de cada implementação.
-// As regras estão em Docs/plano-medicao.md, seções 2.1 e 9.1.
 
 const SOURCE_FILE = /\.tsx?$/;
 const TEST_FILE = /\.test\.tsx?$/;
